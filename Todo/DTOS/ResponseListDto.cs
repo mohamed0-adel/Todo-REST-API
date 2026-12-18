@@ -7,10 +7,10 @@ namespace Todo.DTOS
         
         public int Id { get; set; }
 
-        [MaxLength(100)]
+       
         public string Title { get; set; } = string.Empty;
 
-        [MaxLength(400)]
+      
         public string? Description { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
         public DateTime? DueDate { get; set; }

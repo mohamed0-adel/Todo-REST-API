@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System;
+using System.Security.Claims;
 using System.Text;
 using System.Threading.RateLimiting;
 using Todo.Data;
@@ -29,13 +30,27 @@ builder.Services.AddProblemDetails();
 
 builder.Services.AddRateLimiter(options =>
 {
-    options.AddFixedWindowLimiter("Fixed", opt =>
+    options.RejectionStatusCode =
+        StatusCodes.Status429TooManyRequests;
+
+    options.AddPolicy("Fixed", context =>
     {
-        opt.PermitLimit = 10;
-        opt.QueueLimit = 5;
-        opt.Window = TimeSpan.FromSeconds(10);
-        opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
-       
+        var userId = context.User.FindFirstValue(
+            ClaimTypes.NameIdentifier);
+
+        var key = userId != null
+            ? $"user:{userId}"
+            : $"ip:{context.Connection.RemoteIpAddress}";
+
+        return RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: key,
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 20,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            });
     });
 });
 var jwtKey = builder.Configuration["Jwt:Key"];

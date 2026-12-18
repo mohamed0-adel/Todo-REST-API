@@ -127,7 +127,7 @@ namespace Todo.repos.TodoListRepo
 
         public async Task<bool> UpdateTodoListAsync(int id, UpdateDto updateDto, int userId, CancellationToken cancellationToken = default)
         {
-            var todoList = await _db.TodoLists.AsNoTracking().FirstOrDefaultAsync(
+            var todoList = await _db.TodoLists.AsTracking().FirstOrDefaultAsync(
                 t => t.Id == id && t.UserId == userId,cancellationToken
             );
 
