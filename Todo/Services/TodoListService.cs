@@ -1,4 +1,5 @@
 using Todo.DTOS;
+using Todo.Exceptions;
 using Todo.Models;
 using Todo.repos.TodoListRepo;
 using Todo.UnitOfWorkFolder;
@@ -49,13 +50,13 @@ namespace Todo.Services
      CancellationToken cancellationToken)
         {
             if (string.IsNullOrWhiteSpace(dto.Title))
-                throw new ArgumentException("Title is required.", nameof(dto.Title));
+                throw new TodoValidationException("Title is required.", nameof(dto.Title));
             if (dto.Title.Length > 100)
-                throw new ArgumentException("Title must not exceed 100 characters.", nameof(dto.Title));
+                throw new TodoValidationException("Title must not exceed 100 characters.", nameof(dto.Title));
             if (dto.Description != null && dto.Description.Length > 500)
-                throw new ArgumentException("Description must not exceed 500 characters.", nameof(dto.Description));
+                throw new TodoValidationException("Description must not exceed 500 characters.", nameof(dto.Description));
             if (dto.Priority < TodoPriority.Low || dto.Priority > TodoPriority.High)
-                throw new ArgumentException("Invalid priority value.", nameof(dto.Priority));
+                throw new TodoValidationException("Invalid priority value.", nameof(dto.Priority));
 
             var todo = new TodoList
             {
@@ -63,6 +64,8 @@ namespace Todo.Services
                 Description = dto.Description,
                 UserId = userId,
                 DueDate = dto.DueDate
+                ,
+                Priority = dto.Priority
             };
 
             _todoListRepo.AddTodoList(todo);
@@ -77,19 +80,20 @@ namespace Todo.Services
                 IsCompleted = todo.IsCompleted,
                 CreatedAt = todo.CreatedAt,
                 DueDate = todo.DueDate
+                ,Priority= todo.Priority
             };
         }
 
         public async Task<bool> UpdateTodoListAsync(int id, UpdateDto dto, int userId, CancellationToken cancellationToken)
         {
             if (string.IsNullOrWhiteSpace(dto.Title))
-                throw new ArgumentException("Title is required.", nameof(dto.Title));
+                throw new TodoValidationException("Title is required.", nameof(dto.Title));
             if (dto.Title.Length > 100)
-                throw new ArgumentException("Title must not exceed 100 characters.", nameof(dto.Title));
+                throw new TodoValidationException("Title must not exceed 100 characters.", nameof(dto.Title));
             if (dto.Description != null && dto.Description.Length > 500)
-                throw new ArgumentException("Description must not exceed 500 characters.", nameof(dto.Description));
+                throw new TodoValidationException("Description must not exceed 500 characters.", nameof(dto.Description));
             if (dto.Priority < TodoPriority.Low || dto.Priority > TodoPriority.High)
-                throw new ArgumentException("Invalid priority value.", nameof(dto.Priority));
+                throw new TodoValidationException("Invalid priority value.", nameof(dto.Priority));
 
             var updated = await _todoListRepo.UpdateTodoListAsync(
          id,

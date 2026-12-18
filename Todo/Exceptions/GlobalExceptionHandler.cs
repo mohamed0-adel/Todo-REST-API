@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Diagnostics;
 
+using Todo.Exceptions;
+
 public class GlobalExceptionHandler : IExceptionHandler
 {
     private readonly ILogger<GlobalExceptionHandler> _logger;
@@ -28,6 +30,11 @@ public class GlobalExceptionHandler : IExceptionHandler
 
             _logger.LogWarning(
                 "Registration failed: duplicate email.");
+        }
+        else if (exception is TodoValidationException)
+        {
+            statusCode = StatusCodes.Status400BadRequest;
+            message = "Invalid Todo input.";
         }
         else
         {
