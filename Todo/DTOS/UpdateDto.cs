@@ -5,7 +5,7 @@ namespace Todo.DTOS
     public class UpdateDto
     {
         [Required]
-        [MaxLength(200)]
+        [MaxLength(100)]
         public string Title { get; set; } = string.Empty;
        
         [MaxLength(400)]

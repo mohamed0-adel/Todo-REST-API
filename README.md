@@ -4,7 +4,7 @@ An ASP.NET Core API for managing personal tasks. Users can set due dates and pri
 
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white) ![EF Core 10](https://img.shields.io/badge/EF_Core-10-512BD4) ![SQL Server](https://img.shields.io/badge/Database-SQL_Server-CC2927) ![JWT](https://img.shields.io/badge/Auth-JWT-black) [![NUnit](https://img.shields.io/badge/Tests-NUnit-267A36)](#testing)
 
-[Getting started](#getting-started) · [API endpoints](#api-endpoints) · [Testing](#testing) · [Known limitations](#known-limitations)
+[Getting started](#getting-started) · [API endpoints](#api-endpoints) · [Testing](#testing) · [Roadmap](#roadmap)
 
 ## Features
 
@@ -130,8 +130,10 @@ All `/api/TodoList` routes require `Authorization: Bearer <token>`.
 | GET | `/api/TodoList` | List your tasks | 200 |
 | GET | `/api/TodoList/{id}` | Get one task | 200 |
 | POST | `/api/TodoList` | Create a task | 201 |
-| PUT | `/api/TodoList/{id}` | Update a task ([known issue](#known-limitations)) | 204 |
+| PUT | `/api/TodoList/{id}` | Update a task | 204 |
 | DELETE | `/api/TodoList/{id}` | Delete a task | 204 |
+
+Both create and update requests require a title of up to 100 characters. The optional description can contain up to 400 characters.
 
 ### Create a task
 
@@ -147,6 +149,10 @@ Send this JSON body to `POST /api/TodoList`. Priority values are Low (`0`), Medi
 ```
 
 The response includes the generated ID and a `Location` header pointing to the new task.
+
+### Update a task
+
+Send all editable fields (`title`, `description`, `dueDate`, `isCompleted`, and `priority`) to `PUT /api/TodoList/{id}`. The repository loads the signed-in user's task with `AsTracking()` so EF Core can persist changes when the service calls `SaveChangesAsync()`. A successful update returns `204 No Content`.
 
 ### Find incomplete, high-priority tasks
 
@@ -172,18 +178,12 @@ dotnet test Todo.Tests/Todo.Tests.csproj
 - Password hashes are upgraded on successful login when needed. JWTs expire after one hour.
 - Invalid input returns `400`, invalid credentials or tokens return `401`, and duplicate emails return `409`.
 - A missing task and a task owned by someone else both return `404`. Unexpected errors return a generic `500` response.
-- Both controllers share a limit of 10 requests per 10 seconds, with five queue slots.
-
-## Known limitations
-
-- **Update persistence** — `PUT` can return `204` without saving changes because the repository loads the task with `AsNoTracking()`.
-- **Text lengths** — request DTOs allow 100 characters for titles and 400 for descriptions. Use the SQL Server limits of 50 and 200 respectively until the layers agree.
+- Both controllers share a limit of 20 requests per minute per authenticated user or, for anonymous requests, per IP address. Excess requests return `429`.
 
 ## Roadmap
 
-- [ ] Fix update tracking and align validation with database limits.
 - [ ] Add SQL Server and HTTP integration tests for persistence and ownership.
-- [ ] Standardize error responses with Problem Details and return `429` for rate-limited requests.
+- [ ] Standardize error responses with Problem Details.
 - [ ] Run the NUnit suite in CI on every pull request.
 
 ## Author

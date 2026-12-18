@@ -53,8 +53,8 @@ namespace Todo.Services
                 throw new TodoValidationException("Title is required.", nameof(dto.Title));
             if (dto.Title.Length > 100)
                 throw new TodoValidationException("Title must not exceed 100 characters.", nameof(dto.Title));
-            if (dto.Description != null && dto.Description.Length > 500)
-                throw new TodoValidationException("Description must not exceed 500 characters.", nameof(dto.Description));
+            if (dto.Description != null && dto.Description.Length > 400)
+                throw new TodoValidationException("Description must not exceed 400 characters.", nameof(dto.Description));
             if (dto.Priority < TodoPriority.Low || dto.Priority > TodoPriority.High)
                 throw new TodoValidationException("Invalid priority value.", nameof(dto.Priority));
 
@@ -90,8 +90,8 @@ namespace Todo.Services
                 throw new TodoValidationException("Title is required.", nameof(dto.Title));
             if (dto.Title.Length > 100)
                 throw new TodoValidationException("Title must not exceed 100 characters.", nameof(dto.Title));
-            if (dto.Description != null && dto.Description.Length > 500)
-                throw new TodoValidationException("Description must not exceed 500 characters.", nameof(dto.Description));
+            if (dto.Description != null && dto.Description.Length > 400)
+                throw new TodoValidationException("Description must not exceed 400 characters.", nameof(dto.Description));
             if (dto.Priority < TodoPriority.Low || dto.Priority > TodoPriority.High)
                 throw new TodoValidationException("Invalid priority value.", nameof(dto.Priority));
 

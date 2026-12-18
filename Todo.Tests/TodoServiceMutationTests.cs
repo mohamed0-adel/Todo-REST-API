@@ -48,18 +48,18 @@ public class TodoServiceMutationTests
         AssertInvalidCreate(new() { Title = new string('a', 101) }, "Title", "Title must not exceed 100 characters.");
 
     [Test]
-    public async Task CREATE_04_AcceptsDescriptionLength500()
+    public async Task CREATE_04_AcceptsDescriptionLength400()
     {
-        var description = new string('d', 500);
+        var description = new string('d', 400);
         var (entity, response) = await Create(new() { Title = "Task", Description = description });
         Assert.That(entity.Description, Is.EqualTo(description));
         Assert.That(response.Description, Is.EqualTo(description));
     }
 
     [Test]
-    public void CREATE_04_RejectsDescriptionLength501() =>
-        AssertInvalidCreate(new() { Title = "Task", Description = new string('d', 501) },
-            "Description", "Description must not exceed 500 characters.");
+    public void CREATE_04_RejectsDescriptionLength401() =>
+        AssertInvalidCreate(new() { Title = "Task", Description = new string('d', 401) },
+            "Description", "Description must not exceed 400 characters.");
 
     [TestCase(null)]
     [TestCase("")]
@@ -80,7 +80,7 @@ public class TodoServiceMutationTests
 
     [Test]
     public void CREATE_07_ReportsTitleErrorFirst() =>
-        AssertInvalidCreate(new() { Title = "", Description = new string('d', 501), Priority = (TodoPriority)3 },
+        AssertInvalidCreate(new() { Title = "", Description = new string('d', 401), Priority = (TodoPriority)3 },
             "Title", "Title is required.");
 
     [TestCase("  Task  ", TestName = "CREATE_08_PreservesSurroundingWhitespace")]
@@ -218,13 +218,13 @@ public class TodoServiceMutationTests
 
     [TestCase(null)]
     [TestCase(0)]
-    [TestCase(500)]
+    [TestCase(400)]
     public Task UPD_04_AcceptsDescriptionBoundary(int? length) =>
         AssertSuccessfulUpdate(new() { Title = "Task", Description = length.HasValue ? new string('d', length.Value) : null });
 
     [Test]
-    public void UPD_04_RejectsDescriptionLength501() =>
-        AssertInvalidUpdate(new() { Title = "Task", Description = new string('d', 501) }, "Description");
+    public void UPD_04_RejectsDescriptionLength401() =>
+        AssertInvalidUpdate(new() { Title = "Task", Description = new string('d', 401) }, "Description");
 
     [TestCase(TodoPriority.Low)]
     [TestCase(TodoPriority.Medium)]

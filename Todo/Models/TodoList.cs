@@ -9,7 +9,7 @@ namespace Todo.Models
         [Key]
         public int Id { get; set; }
         [Required]
-        [MaxLength(200)]
+        [MaxLength(100)]
         public string Title { get; set; } = string.Empty;
         [MaxLength(400)]
         public string? Description { get; set; }

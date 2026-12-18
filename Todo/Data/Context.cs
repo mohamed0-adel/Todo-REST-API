@@ -31,11 +31,11 @@ namespace Todo.Data
 
             modelBuilder.Entity<TodoList>()
                 .Property(t => t.Title)
-                .HasMaxLength(50);
+                .HasMaxLength(100);
 
             modelBuilder.Entity<TodoList>()
                 .Property(t => t.Description)
-                .HasMaxLength(200);
+                .HasMaxLength(400);
         }
     }
 }
